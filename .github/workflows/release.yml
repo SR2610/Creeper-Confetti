@@ -4,30 +4,72 @@ on:
   push:
     tags:
       - 'v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release version (e.g. 5.0.1 or 5.1.0-beta.1)'
+        required: true
+        type: string
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
 jobs:
-  verify-version:
-    name: Verify Tag Matches gradle.properties
+  prepare:
+    name: Prepare & Validate Release
     runs-on: ubuntu-latest
+    outputs:
+      mod_version: ${{ steps.resolve.outputs.mod_version }}
+      tag: ${{ steps.resolve.outputs.tag }}
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
-      - name: Check Version Match
+      - name: Resolve & Validate Version
+        id: resolve
         run: |
-          TAG_VERSION="${GITHUB_REF_NAME#v}"
-          PROP_VERSION=$(grep -E '^version=' gradle.properties | cut -d'=' -f2 | tr -d '[:space:]')
-          if [ "$TAG_VERSION" != "$PROP_VERSION" ]; then
-            echo "::error::Git tag ($GITHUB_REF_NAME) does not match gradle.properties version ($PROP_VERSION)"
-            exit 1
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            MOD_VER="${{ inputs.version }}"
+            MOD_VER="${MOD_VER#v}"
+            TAG="v${MOD_VER}"
+
+            if ! echo "$MOD_VER" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$'; then
+              echo "::error::Invalid version format: '$MOD_VER' (expected e.g. 5.0.1 or 5.1.0-beta.1)"
+              exit 1
+            fi
+
+            if git rev-parse "$TAG" >/dev/null 2>&1; then
+              echo "::error::Tag $TAG already exists"
+              exit 1
+            fi
+
+            UNRELEASED=$(awk '
+              /^## \[Unreleased\]/ { found=1; next }
+              found && /^## / { exit }
+              found && NF { print }
+            ' CHANGELOG.md)
+            if [ -z "$UNRELEASED" ]; then
+              echo "::error::CHANGELOG.md has no entries under ## [Unreleased]"
+              exit 1
+            fi
+          else
+            TAG="${GITHUB_REF_NAME}"
+            MOD_VER="${TAG#v}"
+            PROP_VERSION=$(grep -E '^version=' gradle.properties | cut -d'=' -f2 | tr -d '[:space:]')
+            if [ "$MOD_VER" != "$PROP_VERSION" ]; then
+              echo "::error::Git tag ($TAG) does not match gradle.properties version ($PROP_VERSION)"
+              exit 1
+            fi
           fi
+
+          echo "mod_version=$MOD_VER" >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
 
   gametest:
     name: GameTest (${{ matrix.loader }})
-    needs: verify-version
+    needs: prepare
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -65,7 +107,7 @@ jobs:
 
   release:
     name: Build & Publish Release
-    needs: gametest
+    needs: [prepare, gametest]
     runs-on: ubuntu-latest
     environment: release
     permissions:
@@ -76,6 +118,32 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Bump Version, Update Changelog, Commit & Tag
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          VER="${{ needs.prepare.outputs.mod_version }}"
+          TAG="${{ needs.prepare.outputs.tag }}"
+          DATE=$(date -u +%Y-%m-%d)
+
+          sed -i "s/^version=.*/version=${VER}/" gradle.properties
+
+          awk -v ver="$VER" -v dt="$DATE" '
+            /^## \[Unreleased\]/ {
+              print "## [Unreleased]"
+              print ""
+              print "## [" ver "] - " dt
+              next
+            }
+            { print }
+          ' CHANGELOG.md > CHANGELOG.md.tmp && mv CHANGELOG.md.tmp CHANGELOG.md
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add gradle.properties CHANGELOG.md
+          git commit -m "Release ${TAG}"
+          git tag "${TAG}"
+          git push origin "HEAD:${GITHUB_REF_NAME}" "refs/tags/${TAG}"
+
       - name: Set up JDK 25
         uses: actions/setup-java@v4
         with:
@@ -85,12 +153,10 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Resolve Version Metadata
+      - name: Resolve Minecraft Version
         id: meta
         run: |
-          TAG="${GITHUB_REF_NAME#v}"
           MC_VER=$(grep -E '^minecraft_version=' gradle.properties | cut -d'=' -f2 | tr -d '[:space:]')
-          echo "mod_version=$TAG" >> "$GITHUB_OUTPUT"
           echo "mc_version=$MC_VER" >> "$GITHUB_OUTPUT"
 
       - name: Build with Gradle
@@ -109,7 +175,7 @@ jobs:
 
       - name: Extract Release Changelog
         run: |
-          VER="${{ steps.meta.outputs.mod_version }}"
+          VER="${{ needs.prepare.outputs.mod_version }}"
           awk -v ver="$VER" '
             $0 ~ "^## \\[?" ver "\\]?([[:space:]]|$)" { found=1; next }
             found && /^## / { exit }
@@ -124,10 +190,11 @@ jobs:
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ needs.prepare.outputs.tag }}
           files: release-jars/*.jar
           body_path: release-changelog.md
           draft: false
-          prerelease: ${{ contains(github.ref_name, '-') }}
+          prerelease: ${{ contains(needs.prepare.outputs.mod_version, '-') }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
@@ -139,8 +206,8 @@ jobs:
         with:
           modrinth-id: creeper-confetti
           curseforge-id: 222548
-          name: "FABRIC - Creeper Confetti ${{ steps.meta.outputs.mod_version }} for ${{ steps.meta.outputs.mc_version }}"
-          version: "${{ steps.meta.outputs.mod_version }}-fabric"
+          name: "FABRIC - Creeper Confetti ${{ needs.prepare.outputs.mod_version }} for ${{ steps.meta.outputs.mc_version }}"
+          version: "${{ needs.prepare.outputs.mod_version }}-fabric"
           loaders: fabric
           game-versions: ${{ steps.meta.outputs.mc_version }}
           dependencies: fabric-api
@@ -159,8 +226,8 @@ jobs:
         with:
           modrinth-id: creeper-confetti
           curseforge-id: 222548
-          name: "NEOFORGE - Creeper Confetti ${{ steps.meta.outputs.mod_version }} for ${{ steps.meta.outputs.mc_version }}"
-          version: "${{ steps.meta.outputs.mod_version }}-neoforge"
+          name: "NEOFORGE - Creeper Confetti ${{ needs.prepare.outputs.mod_version }} for ${{ steps.meta.outputs.mc_version }}"
+          version: "${{ needs.prepare.outputs.mod_version }}-neoforge"
           loaders: neoforge
           game-versions: ${{ steps.meta.outputs.mc_version }}
           files: |

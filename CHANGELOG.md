@@ -2,7 +2,7 @@
 
 All notable changes to **Creeper Confetti** will be documented in this file.
 
-## [5.0.1]
+## [Unreleased]
 
 ### Changed
 
