@@ -1,0 +1,64 @@
+name: Check Minecraft Version
+
+on:
+  schedule:
+    - cron: '0 12 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check-version:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check Mojang version manifest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          CURRENT_VERSION=$(grep -E '^minecraft_version=' gradle.properties | cut -d'=' -f2 | tr -d '[:space:]')
+          if [ -z "$CURRENT_VERSION" ]; then
+            echo "Could not find minecraft_version in gradle.properties"
+            exit 1
+          fi
+
+          MANIFEST=$(curl -fsSL https://piston-meta.mojang.com/mc/game/version_manifest_v2.json)
+          CURRENT_TIME=$(echo "$MANIFEST" | jq -r --arg v "$CURRENT_VERSION" '.versions[] | select(.id == $v) | .releaseTime')
+
+          if [ -z "$CURRENT_TIME" ] || [ "$CURRENT_TIME" = "null" ]; then
+            echo "Version $CURRENT_VERSION not found in Mojang manifest"
+            exit 1
+          fi
+
+          NEW_VERSIONS=$(echo "$MANIFEST" | jq -c --arg t "$CURRENT_TIME" '
+            [ .versions[] | select(.type == "release" and .releaseTime > $t) ]
+            | reverse
+            | .[]
+          ')
+
+          if [ -z "$NEW_VERSIONS" ]; then
+            echo "Up to date on $CURRENT_VERSION"
+            exit 0
+          fi
+
+          echo "$NEW_VERSIONS" | while IFS= read -r entry; do
+            VER=$(echo "$entry" | jq -r '.id')
+            REL_TIME=$(echo "$entry" | jq -r '.releaseTime')
+            TITLE="Update mod to Minecraft $VER"
+
+            EXISTING=$(gh issue list --state all --search "\"$TITLE\" in:title" --json number --jq 'length')
+
+            if [ "$EXISTING" -eq 0 ]; then
+              echo "Creating issue for $VER"
+              gh issue create \
+                --title "$TITLE" \
+                --label "enhancement,minecraft-update" \
+                --body "Minecraft **$VER** has been released ($REL_TIME). Current target version in repo is **$CURRENT_VERSION**."
+            else
+              echo "Issue already exists for $VER, skipping"
+            fi
+          done
