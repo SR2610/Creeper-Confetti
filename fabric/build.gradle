@@ -32,7 +32,7 @@ loom {
             ideConfigGenerated(true)
             runDir('runs/gametest')
             vmArg('-Dfabric-api.gametest=1')
-            vmArg('-Dfabric-api.gametest.report-file=runs/gametest/gametest-results.xml')
+            vmArg("-Dfabric-api.gametest.report-file=${file('runs/gametest/gametest-results.xml').absolutePath}")
         }
     }
 }

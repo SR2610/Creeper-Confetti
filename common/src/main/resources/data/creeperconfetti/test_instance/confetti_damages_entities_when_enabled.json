@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:function",
+  "environment": "creeperconfetti:damage_players_enabled",
+  "function": "creeperconfetti:confetti_damages_entities_when_enabled",
+  "max_ticks": 60,
+  "required": true,
+  "setup_ticks": 1,
+  "structure": "creeperconfetti:arena"
+}

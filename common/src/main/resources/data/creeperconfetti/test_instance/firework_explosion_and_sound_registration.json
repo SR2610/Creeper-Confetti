@@ -1,0 +1,9 @@
+  {
+  "type": "minecraft:function",
+  "environment": "creeperconfetti:unit_checks",
+  "function": "creeperconfetti:firework_explosion_and_sound_registration",
+  "max_ticks": 20,
+  "required": true,
+  "setup_ticks": 1,
+  "structure": "creeperconfetti:arena"
+}

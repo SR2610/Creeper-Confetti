@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "creeperconfetti:confetti_preserves_blocks_and_mobs",
+  "max_ticks": 60,
+  "required": true,
+  "setup_ticks": 1,
+  "structure": "creeperconfetti:arena"
+}

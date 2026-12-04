@@ -17,9 +17,10 @@ public class CreeperConfetti {
 
     public CreeperConfetti(IEventBus eventBus) {
         NeoForgeRegistryHelper.SOUNDS.register(eventBus);
+        NeoForgeRegistryHelper.TEST_FUNCTIONS.register(eventBus);
         net.neoforged.fml.ModLoadingContext.get().getActiveContainer().registerConfig(net.neoforged.fml.config.ModConfig.Type.COMMON, NeoForgeConfig.SPEC);
         CommonClass.init();
-        
+
         eventBus.addListener(this::onRegisterPayloads);
     }
 
@@ -33,7 +34,7 @@ public class CreeperConfetti {
                 }
             });
         });
-        
+
         registrar.playToClient(ConfigSyncPacket.TYPE, ConfigSyncPacket.STREAM_CODEC, (payload, context) -> {});
     }
 }

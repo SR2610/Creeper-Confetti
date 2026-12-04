@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:function",
+  "environment": "creeperconfetti:confetti_disabled",
+  "function": "creeperconfetti:confetti_disabled_triggers_vanilla_explosion",
+  "max_ticks": 60,
+  "required": true,
+  "setup_ticks": 1,
+  "structure": "creeperconfetti:arena"
+}
