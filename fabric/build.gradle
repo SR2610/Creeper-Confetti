@@ -55,11 +55,3 @@ sourceSets.configureEach {
         }
     }
 }
-
-task printMethods {
-    doLast {
-        def urlClassLoader = new URLClassLoader(configurations.compileClasspath.files.collect { it.toURI().toURL() } as URL[], null)
-        def clazz = Class.forName("net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry", true, urlClassLoader)
-        clazz.methods.each { println it.name }
-    }
-}
