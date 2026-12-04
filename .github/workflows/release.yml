@@ -21,6 +21,7 @@ jobs:
     outputs:
       mod_version: ${{ steps.resolve.outputs.mod_version }}
       tag: ${{ steps.resolve.outputs.tag }}
+      tag_exists: ${{ steps.resolve.outputs.tag_exists }}
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
@@ -30,6 +31,7 @@ jobs:
       - name: Resolve & Validate Version
         id: resolve
         run: |
+          TAG_EXISTS="false"
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             MOD_VER="${{ inputs.version }}"
             MOD_VER="${MOD_VER#v}"
@@ -41,22 +43,28 @@ jobs:
             fi
 
             if git rev-parse "$TAG" >/dev/null 2>&1; then
-              echo "::error::Tag $TAG already exists"
-              exit 1
-            fi
-
-            UNRELEASED=$(awk '
-              /^## \[Unreleased\]/ { found=1; next }
-              found && /^## / { exit }
-              found && NF { print }
-            ' CHANGELOG.md)
-            if [ -z "$UNRELEASED" ]; then
-              echo "::error::CHANGELOG.md has no entries under ## [Unreleased]"
-              exit 1
+              TAG_EXISTS="true"
+              echo "::notice::Tag $TAG already exists — skipping version bump and republishing."
+              PROP_VERSION=$(grep -E '^version=' gradle.properties | cut -d'=' -f2 | tr -d '[:space:]')
+              if [ "$MOD_VER" != "$PROP_VERSION" ]; then
+                echo "::error::Requested rerun version ($MOD_VER) does not match gradle.properties version ($PROP_VERSION)"
+                exit 1
+              fi
+            else
+              UNRELEASED=$(awk '
+                /^## \[Unreleased\]/ { found=1; next }
+                found && /^## / { exit }
+                found && NF { print }
+              ' CHANGELOG.md)
+              if [ -z "$UNRELEASED" ]; then
+                echo "::error::CHANGELOG.md has no entries under ## [Unreleased]"
+                exit 1
+              fi
             fi
           else
             TAG="${GITHUB_REF_NAME}"
             MOD_VER="${TAG#v}"
+            TAG_EXISTS="true"
             PROP_VERSION=$(grep -E '^version=' gradle.properties | cut -d'=' -f2 | tr -d '[:space:]')
             if [ "$MOD_VER" != "$PROP_VERSION" ]; then
               echo "::error::Git tag ($TAG) does not match gradle.properties version ($PROP_VERSION)"
@@ -66,6 +74,7 @@ jobs:
 
           echo "mod_version=$MOD_VER" >> "$GITHUB_OUTPUT"
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "tag_exists=$TAG_EXISTS" >> "$GITHUB_OUTPUT"
 
   gametest:
     name: GameTest (${{ matrix.loader }})
@@ -119,7 +128,7 @@ jobs:
           fetch-depth: 0
 
       - name: Bump Version, Update Changelog, Commit & Tag
-        if: github.event_name == 'workflow_dispatch'
+        if: github.event_name == 'workflow_dispatch' && needs.prepare.outputs.tag_exists != 'true'
         run: |
           VER="${{ needs.prepare.outputs.mod_version }}"
           TAG="${{ needs.prepare.outputs.tag }}"
@@ -210,11 +219,7 @@ jobs:
           loaders: fabric
           game-versions: ${{ steps.meta.outputs.mc_version }}
           dependencies: fabric-api
-          files: |
-            fabric/build/libs/creeperconfetti-*.jar
-            !fabric/build/libs/*-sources.jar
-            !fabric/build/libs/*-javadoc.jar
-            !fabric/build/libs/*-dev.jar
+          files: release-jars/creeperconfetti-fabric-*.jar
           changelog-file: release-changelog.md
 
       - name: Publish NeoForge to Modrinth and CurseForge
@@ -228,9 +233,5 @@ jobs:
           version: "${{ needs.prepare.outputs.mod_version }}-neoforge"
           loaders: neoforge
           game-versions: ${{ steps.meta.outputs.mc_version }}
-          files: |
-            neoforge/build/libs/creeperconfetti-*.jar
-            !neoforge/build/libs/*-sources.jar
-            !neoforge/build/libs/*-javadoc.jar
-            !neoforge/build/libs/*-dev.jar
+          files: release-jars/creeperconfetti-neoforge-*.jar
           changelog-file: release-changelog.md
