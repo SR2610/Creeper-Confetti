@@ -200,12 +200,11 @@ jobs:
 
       - name: Publish Fabric to Modrinth and CurseForge
         uses: Kir-Antipov/mc-publish@v3.3.1
-        env:
-          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
-          CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
         with:
           modrinth-id: creeper-confetti
+          modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
           curseforge-id: 222548
+          curseforge-token: ${{ secrets.CURSEFORGE_TOKEN }}
           name: "FABRIC - Creeper Confetti ${{ needs.prepare.outputs.mod_version }} for ${{ steps.meta.outputs.mc_version }}"
           version: "${{ needs.prepare.outputs.mod_version }}-fabric"
           loaders: fabric
@@ -220,12 +219,11 @@ jobs:
 
       - name: Publish NeoForge to Modrinth and CurseForge
         uses: Kir-Antipov/mc-publish@v3.3.1
-        env:
-          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
-          CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
         with:
           modrinth-id: creeper-confetti
+          modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
           curseforge-id: 222548
+          curseforge-token: ${{ secrets.CURSEFORGE_TOKEN }}
           name: "NEOFORGE - Creeper Confetti ${{ needs.prepare.outputs.mod_version }} for ${{ steps.meta.outputs.mc_version }}"
           version: "${{ needs.prepare.outputs.mod_version }}-neoforge"
           loaders: neoforge

@@ -4,6 +4,8 @@ All notable changes to **Creeper Confetti** will be documented in this file.
 
 ## [Unreleased]
 
+- Fix Release Action
+
 ## [5.0.1] - 2026-12-04
 
 ### Changed
