@@ -4,6 +4,8 @@ All notable changes to **Creeper Confetti** will be documented in this file.
 
 ## [Unreleased]
 
+## [5.1.0] - 2026-12-04
+
 ### Added
 
 - Shared GameTest suite for both Fabric and NeoForge covering confetti block preservation, mob safety, `damagePlayers`, `confettiChance=0` vanilla fallback, firework generation, and sound registration.
