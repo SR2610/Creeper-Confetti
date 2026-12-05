@@ -4,6 +4,8 @@ All notable changes to **Creeper Confetti** will be documented in this file.
 
 ## [Unreleased]
 
+## [5.2.1] - 2026-12-05
+
 ### Added
 
 - Registered NeoForge's built-in in-game `ConfigurationScreen` with an interactive color combo picker for editing confetti colors from the Mods menu.
