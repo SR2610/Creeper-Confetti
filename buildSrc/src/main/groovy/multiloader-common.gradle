@@ -14,24 +14,38 @@ java {
 }
 
 repositories {
-    maven {
-        name = 'Google Maven Central Mirror'
-        url = uri('https://maven-central.storage-download.googleapis.com/maven2/')
-    }
-    mavenCentral()
     // https://docs.gradle.org/current/userguide/declaring_repositories.html#declaring_content_exclusively_found_in_one_repository
     exclusiveContent {
         forRepository {
             maven {
                 name = 'Sponge'
-                url = 'https://repo.spongepowered.org/repository/maven-public'
+                url = uri('https://repo.spongepowered.org/repository/maven-public')
             }
         }
         filter { includeGroupAndSubgroups('org.spongepowered') }
     }
     maven {
+        name = 'NeoForged Releases'
+        url = uri('https://maven.neoforged.net/releases')
+    }
+    maven {
+        name = 'Google Maven Central Mirror'
+        url = uri('https://maven-central.storage-download.googleapis.com/maven2/')
+    }
+    maven {
+        name = 'Mojang'
+        url = uri('https://libraries.minecraft.net')
+    }
+    maven {
         name = 'BlameJared'
-        url = 'https://maven.blamejared.com'
+        url = uri('https://maven.blamejared.com')
+    }
+    mavenCentral {
+        content {
+            excludeGroupAndSubgroups('net.neoforged')
+            excludeGroupAndSubgroups('net.fabricmc')
+            excludeGroupAndSubgroups('com.mojang')
+        }
     }
 }
 
