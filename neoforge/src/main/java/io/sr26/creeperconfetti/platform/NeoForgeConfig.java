@@ -16,11 +16,22 @@ public class NeoForgeConfig implements IConfig {
     public static final ModConfigSpec.ConfigValue<List<? extends String>> COLOR_COMBOS;
 
     static {
-        BUILDER.push("Creeper Confetti Config");
-        CONFETTI_CHANCE = BUILDER.comment("The percentage chance a creeper will explode into confetti").defineInRange("confettiChance", 100, 0, 100);
-        CHEER_CHANCE = BUILDER.comment("The percentage chance a confetti explosion will also cheer").defineInRange("cheerChance", 5, 0, 100);
-        DAMAGE_PLAYERS = BUILDER.comment("If true, confetti explosions will still damage players (but not blocks)").define("damagePlayers", false);
-        COLOR_COMBOS = BUILDER.comment("Curated color combos (comma separated hex strings)")
+        BUILDER.translation("creeperconfetti.configuration.general").push("Creeper Confetti Config");
+        CONFETTI_CHANCE = BUILDER
+                .translation("creeperconfetti.configuration.confettiChance")
+                .comment("The percentage chance a creeper will explode into confetti")
+                .defineInRange("confettiChance", 100, 0, 100);
+        CHEER_CHANCE = BUILDER
+                .translation("creeperconfetti.configuration.cheerChance")
+                .comment("The percentage chance a confetti explosion will also cheer")
+                .defineInRange("cheerChance", 5, 0, 100);
+        DAMAGE_PLAYERS = BUILDER
+                .translation("creeperconfetti.configuration.damagePlayers")
+                .comment("If true, confetti explosions will still damage players (but not blocks)")
+                .define("damagePlayers", false);
+        COLOR_COMBOS = BUILDER
+                .translation("creeperconfetti.configuration.colorCombos")
+                .comment("Curated color combos (comma separated hex strings)")
                 .defineList("colorCombos", List.of(
                         "#E67E22,#00E0FF,#0FFF00,#FF00FF,#FFFF00",
                         "#FF4500,#FF8C00,#FFD700,#FFFF00,#FFFFFF",
@@ -37,7 +48,7 @@ public class NeoForgeConfig implements IConfig {
                         "#4B0082,#191970,#FF00FF,#C0C0C0",
                         "#FFFFFF,#C0C0C0,#808080,#404040",
                         "#D35400,#C0392B,#F1C40F,#7E5109,#F39C12"
-                ), o -> o instanceof String);
+                ), () -> "#FFFFFF", o -> o instanceof String);
         BUILDER.pop();
         SPEC = BUILDER.build();
     }

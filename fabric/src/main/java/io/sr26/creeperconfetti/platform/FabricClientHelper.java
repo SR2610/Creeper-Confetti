@@ -13,10 +13,10 @@ public class FabricClientHelper implements IClientHelper {
     @Override
     public void spawnConfettiParticles(Creeper creeper) {
         Minecraft.getInstance().particleEngine.add(new FireworkParticles.Starter((ClientLevel) creeper.level(), creeper.getX(), creeper.getY() + 0.5F,
-                creeper.getZ(), 0, 0, 0, Minecraft.getInstance().particleEngine, List.of(ConfettiHandler.generateExplosion(creeper, false))));
+                creeper.getZ(), 0, 0, 0, Minecraft.getInstance().particleEngine, List.of(ConfettiHandler.generateExplosion(creeper, false)), true));
         if (creeper.isPowered()) {
             Minecraft.getInstance().particleEngine.add(new FireworkParticles.Starter((ClientLevel) creeper.level(), creeper.getX(), creeper.getY() + 2.5F,
-                    creeper.getZ(), 0, 0, 0, Minecraft.getInstance().particleEngine, List.of(ConfettiHandler.generateExplosion(creeper, true))));
+                    creeper.getZ(), 0, 0, 0, Minecraft.getInstance().particleEngine, List.of(ConfettiHandler.generateExplosion(creeper, true)), true));
         }
     }
 }

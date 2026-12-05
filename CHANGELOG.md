@@ -4,6 +4,15 @@ All notable changes to **Creeper Confetti** will be documented in this file.
 
 ## [Unreleased]
 
+### Added
+
+- Registered NeoForge's built-in in-game `ConfigurationScreen` with an interactive color combo picker for editing confetti colors from the Mods menu.
+
+### Changed
+
+- Updated to Minecraft `26.3` (NeoForge `26.3.0.119`, NeoForm `26.3-1`, Fabric API `0.169.0+26.3`).
+- Replaced deprecated `logoFile` with `bannerFile` in `neoforge.mods.toml`.
+
 ## [5.1.0] - 2026-12-04
 
 ### Added

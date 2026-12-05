@@ -18,7 +18,7 @@ public class CreeperConfetti {
     public CreeperConfetti(IEventBus eventBus) {
         NeoForgeRegistryHelper.SOUNDS.register(eventBus);
         NeoForgeRegistryHelper.TEST_FUNCTIONS.register(eventBus);
-        net.neoforged.fml.ModLoadingContext.get().getActiveContainer().registerConfig(net.neoforged.fml.config.ModConfig.Type.COMMON, NeoForgeConfig.SPEC);
+        net.neoforged.fml.ModLoadingContext.get().getActiveContainer().registerConfig(net.neoforged.fml.config.ModConfig.Type.LOCAL, NeoForgeConfig.SPEC);
         CommonClass.init();
 
         eventBus.addListener(this::onRegisterPayloads);
