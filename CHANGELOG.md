@@ -4,6 +4,8 @@ All notable changes to **Creeper Confetti** will be documented in this file.
 
 ## [Unreleased]
 
+## [5.3.0] - 2026-12-09
+
 ### Changed
 
 - Updated to Minecraft `26.4` (NeoForge `26.4.0.4-beta`, NeoForm `26.4-1`, Fabric API `0.169.3+26.4`, ModDevGradle `2.0.150`).
