@@ -1,0 +1,32 @@
+name: CreeperConfetti
+version: ${version}
+main: io.sr26.creeperconfetti.spigot.CreeperConfettiPlugin
+api-version: '${spigot_min_api_version}'
+folia-supported: true
+authors:
+  - ${mod_author}
+description: ${description}
+
+commands:
+  creeperconfetti:
+    description: View or manage Creeper Confetti configuration
+    usage: /<command> <info|reload|set>
+    permission: creeperconfetti.info
+
+permissions:
+  creeperconfetti.admin:
+    description: Grants access to all Creeper Confetti admin commands
+    default: op
+    children:
+      creeperconfetti.info: true
+      creeperconfetti.reload: true
+      creeperconfetti.set: true
+  creeperconfetti.info:
+    description: Allows viewing the current Creeper Confetti configuration
+    default: op
+  creeperconfetti.reload:
+    description: Allows reloading the Creeper Confetti configuration
+    default: op
+  creeperconfetti.set:
+    description: Allows updating Creeper Confetti configuration values in-game
+    default: op

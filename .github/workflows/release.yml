@@ -174,7 +174,7 @@ jobs:
       - name: Stage Mod Jars
         run: |
           mkdir -p release-jars
-          find fabric/build/libs neoforge/build/libs -maxdepth 1 \
+          find fabric/build/libs neoforge/build/libs spigot/build/libs -maxdepth 1 \
             -name 'creeperconfetti-*.jar' \
             ! -name '*-sources.jar' \
             ! -name '*-javadoc.jar' \
@@ -234,4 +234,38 @@ jobs:
           loaders: neoforge
           game-versions: ${{ steps.meta.outputs.mc_version }}
           files: release-jars/creeperconfetti-neoforge-*.jar
+          changelog-file: release-changelog.md
+
+      - name: Publish Spigot/Paper to Modrinth
+        uses: Kir-Antipov/mc-publish@v3.3.1
+        with:
+          modrinth-id: creeper-confetti
+          modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
+          name: "PAPER/SPIGOT - Creeper Confetti ${{ needs.prepare.outputs.mod_version }}"
+          version: "${{ needs.prepare.outputs.mod_version }}-spigot"
+          loaders: |
+            spigot
+            paper
+            purpur
+            folia
+          game-versions: |
+            1.21
+            1.21.1
+            1.21.2
+            1.21.3
+            1.21.4
+            1.21.5
+            1.21.6
+            1.21.7
+            1.21.8
+            1.21.9
+            1.21.10
+            1.21.11
+            26.1
+            26.1.1
+            26.1.2
+            26.2
+            26.3
+            ${{ steps.meta.outputs.mc_version }}
+          files: release-jars/creeperconfetti-spigot-*.jar
           changelog-file: release-changelog.md

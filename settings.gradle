@@ -33,3 +33,4 @@ rootProject.name = 'Creeper-Confetti'
 include('common')
 include('fabric')
 include('neoforge')
+include('spigot')

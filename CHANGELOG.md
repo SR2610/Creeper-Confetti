@@ -4,6 +4,12 @@ All notable changes to **Creeper Confetti** will be documented in this file.
 
 ## [Unreleased]
 
+### Added
+
+- Server-side-only **Spigot / Paper / Purpur / Folia** plugin (`spigot` subproject) compatible with vanilla clients on Minecraft `1.21+` and `26.x`.
+- Plugin configuration (`config.yml`) with `confettiChance`, `cheerChance`, `damagePlayers`, `cheerSound` (vanilla fallback or custom resource pack key), `twinkleSound`, `detonateDelayTicks`, `disabledWorlds`, and `colorCombos`.
+- Admin commands `/creeperconfetti info`, `/creeperconfetti reload`, and `/creeperconfetti set` with permissions and tab completion.
+
 ## [5.3.0] - 2026-12-09
 
 ### Changed

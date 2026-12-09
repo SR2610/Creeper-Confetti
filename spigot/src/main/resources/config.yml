@@ -1,0 +1,41 @@
+# Percentage chance (0-100) that a creeper explodes into confetti instead of a normal explosion.
+confettiChance: 100
+
+# Percentage chance (0-100) that a confetti explosion also plays the cheer sound.
+cheerChance: 5
+
+# Whether confetti explosions still damage players and nearby entities (without breaking blocks).
+damagePlayers: false
+
+# Sound key played when cheerChance triggers (leave empty to disable).
+# Defaults to a vanilla sound; servers using a resource pack with the mod's custom sound can set this to "creeperconfetti:confetti".
+cheerSound: "entity.player.levelup"
+
+# Optional extra sound key played on every confetti explosion (leave empty to disable).
+# Left empty by default because the firework burst with flicker already plays the vanilla firework blast and twinkle sounds.
+twinkleSound: ""
+
+# Ticks to wait before detonating the spawned confetti firework (0 = immediate).
+# Increase to 1 if players on plain Spigot or high-latency connections occasionally miss the particle burst.
+detonateDelayTicks: 0
+
+# World names (case-insensitive) where creepers will use normal vanilla explosions instead of confetti.
+disabledWorlds: []
+
+# List of hex color palettes randomly chosen for confetti firework bursts.
+colorCombos:
+  - ["#E67E22", "#00E0FF", "#0FFF00", "#FF00FF", "#FFFF00"]
+  - ["#FF4500", "#FF8C00", "#FFD700", "#FFFF00", "#FFFFFF"]
+  - ["#0000FF", "#00FFFF", "#008080", "#7FFFD4", "#FFFFFF"]
+  - ["#008000", "#32CD32", "#006400", "#8B4513", "#FFD700"]
+  - ["#FF0000", "#FF7F00", "#FFFF00", "#00FF00", "#0000FF", "#4B0082", "#8B00FF"]
+  - ["#FFB6C1", "#ADD8E6", "#FFFACD", "#98FB98", "#E6E6FA"]
+  - ["#5BCEFA", "#F5A9B8", "#FFFFFF", "#F5A9B8", "#5BCEFA"]
+  - ["#D60270", "#9B4F96", "#0038A8"]
+  - ["#FF218C", "#FFD800", "#21B1FF"]
+  - ["#FFF433", "#FFFFFF", "#9B59D0", "#2D2D2D"]
+  - ["#FF0018", "#FFA52C", "#FFFF41", "#008018", "#0000F9", "#86007D"]
+  - ["#FF00FF", "#00FFFF", "#00FF00", "#FFFF00"]
+  - ["#4B0082", "#191970", "#FF00FF", "#C0C0C0"]
+  - ["#FFFFFF", "#C0C0C0", "#808080", "#404040"]
+  - ["#D35400", "#C0392B", "#F1C40F", "#7E5109", "#F39C12"]

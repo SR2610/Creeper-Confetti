@@ -1,0 +1,36 @@
+plugins {
+    id 'multiloader-common'
+}
+
+base {
+    // Plugin jar is version-independent across Spigot/Paper 1.21+ and 26.x
+    archivesName = "${mod_id}-${project.name}"
+}
+
+repositories {
+    maven {
+        name = 'SpigotMC'
+        url = uri('https://hub.spigotmc.org/nexus/content/repositories/snapshots/')
+    }
+}
+
+dependencies {
+    compileOnly "org.spigotmc:spigot-api:${spigot_api_version}"
+    testImplementation "org.spigotmc:spigot-api:${spigot_api_version}"
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    // Compile to Java 21 bytecode for broad Spigot/Paper 1.21+ and 26.x server compatibility
+    options.release = 21
+    options.encoding = 'UTF-8'
+}
+
+tasks.named('javadoc', Javadoc) {
+    options.addStringOption('Xdoclint:none', '-quiet')
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}

@@ -99,6 +99,16 @@ jobs:
             !neoforge/build/libs/*-javadoc.jar
           if-no-files-found: error
 
+      - name: Upload Spigot/Paper Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Creeper-Confetti-Spigot-Paper
+          path: |
+            spigot/build/libs/creeperconfetti-*.jar
+            !spigot/build/libs/*-sources.jar
+            !spigot/build/libs/*-javadoc.jar
+          if-no-files-found: error
+
   gametest:
     name: GameTest (${{ matrix.loader }})
     needs: check-changes
