@@ -177,7 +177,7 @@ public final class CreeperConfettiConfigScreen {
         }
 
         @Override
-        protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+        protected void extractContents(GuiGraphicsExtractor graphics) {
             this.extractDefaultSprite(graphics);
             int pad = 3;
             int innerX = this.getX() + pad;
@@ -191,7 +191,7 @@ public final class CreeperConfettiConfigScreen {
                 int x1 = innerX + ((i + 1) * innerW) / count;
                 graphics.fill(x0, innerY, x1, innerY + innerH, 0xFF000000 | (colors.get(i) & 0xFFFFFF));
             }
-            graphics.outline(innerX, innerY, innerW, innerH, this.isHoveredOrFocused() ? 0xFFFFFFFF : 0xFF202020);
+            graphics.outline(innerX, innerY, innerW, innerH, this.isHighlighted() ? 0xFFFFFFFF : 0xFF202020);
         }
     }
 
@@ -390,8 +390,8 @@ public final class CreeperConfettiConfigScreen {
         }
 
         @Override
-        public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-            super.extractRenderState(graphics, mouseX, mouseY, a);
+        public void extractRenderState(GuiGraphicsExtractor graphics) {
+            super.extractRenderState(graphics);
 
             int centerX = this.width / 2;
             graphics.centeredText(this.font, this.title, centerX, 14, 0xFFFFFFFF);
@@ -433,14 +433,14 @@ public final class CreeperConfettiConfigScreen {
         }
 
         @Override
-        protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+        protected void extractContents(GuiGraphicsExtractor graphics) {
             boolean selected = selectedSupplier.getAsBoolean();
             int x = this.getX();
             int y = this.getY();
             int w = this.getWidth();
             int h = this.getHeight();
             graphics.fill(x + 2, y + 2, x + w - 2, y + h - 2, 0xFF000000 | (colorSupplier.getAsInt() & 0xFFFFFF));
-            int borderColor = selected ? 0xFFFFFFFF : (this.isHoveredOrFocused() ? 0xFFCCCCCC : 0xFF333333);
+            int borderColor = selected ? 0xFFFFFFFF : (this.isHighlighted() ? 0xFFCCCCCC : 0xFF333333);
             graphics.outline(x, y, w, h, borderColor);
             if (selected) {
                 graphics.outline(x + 1, y + 1, w - 2, h - 2, 0xFF000000);
@@ -488,7 +488,7 @@ public final class CreeperConfettiConfigScreen {
         }
 
         @Override
-        public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+        public void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
             int x = this.getX();
             int y = this.getY();
             int w = this.getWidth();
@@ -514,7 +514,7 @@ public final class CreeperConfettiConfigScreen {
             }
 
             // Border
-            graphics.outline(x, y, w, h, this.isHoveredOrFocused() ? 0xFFFFFFFF : 0xFF202020);
+            graphics.outline(x, y, w, h, this.isHighlighted() ? 0xFFFFFFFF : 0xFF202020);
 
             // Slider thumb
             int handleX = x + (int) (this.value * (w - 6));

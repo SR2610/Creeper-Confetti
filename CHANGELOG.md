@@ -4,7 +4,15 @@ All notable changes to **Creeper Confetti** will be documented in this file.
 
 ## [Unreleased]
 
+### Changed
+
+- Updated to Minecraft `26.4` (NeoForge `26.4.0.4-beta`, NeoForm `26.4-1`, Fabric API `0.169.3+26.4`, ModDevGradle `2.0.150`).
+
 ## [5.2.1] - 2026-12-05
+
+### Changed
+
+- Updated NeoForge config color picker screen for Minecraft `26.4` GUI extraction API changes.
 
 ### Added
 
